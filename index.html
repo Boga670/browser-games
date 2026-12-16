@@ -18,6 +18,7 @@
   a.card:hover, a.card:focus-visible { transform: translateY(-2px); border-color: var(--acc); outline: 2px solid var(--acc); outline-offset: 1px; }
   .name { font-weight: 600; margin-bottom: 4px; }
   .num { color: var(--acc); margin-right: 6px; }
+  p.more { margin: 40px 0 8px; color: var(--muted); } p.more a { color: var(--acc); font-weight: 600; }
   .desc { font-size: .9rem; color: var(--muted); }
 </style>
 </head>
@@ -25,80 +26,97 @@
 <h1>Browser Games</h1>
 <p class="sub">Click a game to open it in a new tab.</p>
 <div id="list"></div>
+<p class="more">Want even more? <a href="https://dles.gg" target="_blank" rel="noopener noreferrer">DLES.gg</a> lists hundreds of daily games.</p>
 
 <script>
 // Links marked with google.com/search are games whose exact official address I couldn't confirm.
 const S = q => "https://www.google.com/search?q=" + encodeURIComponent(q);
 const games = {
-  "Daily puzzles (like Krillion & Wordle)": [
-    ["Krillion", "Rarest-answer daily trivia", "https://krillion.io"],
+  "Daily word games": [
     ["Wordle", "Guess the 5-letter word in 6 tries", "https://www.nytimes.com/games/wordle"],
     ["Connections", "16 words, 4 hidden groups", "https://www.nytimes.com/games/connections"],
     ["Strands", "Themed word search", "https://www.nytimes.com/games/strands"],
-    ["Pips", "Domino logic puzzle", "https://www.nytimes.com/games/pips"],
     ["Spelling Bee", "Words from 7 letters", "https://www.nytimes.com/puzzles/spelling-bee"],
     ["Quordle", "4 Wordles at once", "https://www.merriam-webster.com/games/quordle"],
     ["Waffle", "Swap letters into a word grid", "https://wafflegame.net"],
-    ["Nerdle", "Wordle with math", "https://nerdlegame.com"],
+    ["Hunch", "Harder Wordle with PvP", S("Hunch daily word game")],
+  ],
+  "Daily trivia & guessing": [
+    ["Krillion", "Rarest-answer daily trivia", "https://krillion.io"],
+    ["Noillirk", "Krillion in reverse: guess the most common answer", S("Noillirk game")],
+    ["Framed", "Guess the movie from a frame", "https://framed.wtf"],
+    ["Actorle", "Guess the actor from their movies", "https://actorle.com"],
+    ["Bandle", "Guess the song as instruments add up", "https://bandle.app"],
+    ["Spotle", "Guess the daily music artist", "https://spotle.io"],
+    ["Catfishing", "Guess the Wikipedia article from its categories", "https://catfishing.net"],
+  ],
+  "Daily geography": [
     ["Worldle", "Guess the country by its shape", "https://worldle.teuteuf.fr"],
     ["Travle", "Connect two countries via neighbors", "https://travle.earth"],
-    ["Framed", "Guess the movie from a frame", "https://framed.wtf"],
-    ["Bandle", "Guess the song as instruments add up", "https://bandle.app"],
-    ["Putt.day", "Daily minigolf puzzle", "https://putt.day"],
-    ["TimeGuessr", "Guess where and when a photo was taken", "https://timeguessr.com"],
-    ["Catfishing", "Guess the Wikipedia article from its categories", "https://catfishing.net"],
-    ["Clues by Sam", "Daily logic: who's innocent?", "https://cluesbysam.com"],
-    ["MapTap", "Daily map game", S("MapTap daily map game")],
-    ["Hunch", "Harder Wordle with PvP", S("Hunch daily word game")],
-    ["Actorle", "Guess the actor from their movies", "https://actorle.com"],
-    ["Murdle", "Daily murder-mystery logic puzzle", "https://murdle.com"],
+    ["Flagle", "Guess the country from flag pieces", "https://www.flagle.io"],
     ["Farflung", "Daily geography guessing game", "https://farflunggame.fun"],
-    ["Noillirk", "Krillion in reverse: guess the most common answer", S("Noillirk game")],
+    ["TimeGuessr", "Guess where and when a photo was taken", "https://timeguessr.com"],
+    ["MapTap", "Daily map game", S("MapTap daily map game")],
+    ["GeoGuessr", "Guess the location from Street View", "https://www.geoguessr.com"],
+  ],
+  "Daily logic & numbers": [
+    ["Pips", "Domino logic puzzle", "https://www.nytimes.com/games/pips"],
+    ["Sudoku Daily", "Daily sudoku in easy, medium and hard", "https://www.nytimes.com/puzzles/sudoku"],
+    ["Nerdle", "Wordle with math", "https://nerdlegame.com"],
+    ["Murdle", "Daily murder-mystery logic puzzle", "https://murdle.com"],
+    ["Clues by Sam", "Daily logic: who's innocent?", "https://cluesbysam.com"],
+    ["Putt.day", "Daily minigolf puzzle", "https://putt.day"],
+  ],
+  "Gaming-themed daily games": [
     ["LoLdle", "Guess the League of Legends champion", "https://loldle.net"],
     ["Minecraftdle (MCdle)", "Guess the daily Minecraft block", "https://www.mcdle.net"],
-    ["Sudoku Daily", "Daily sudoku in easy, medium and hard", "https://www.nytimes.com/puzzles/sudoku"],
-    ["Spotle", "Guess the daily music artist", "https://spotle.io"],
-    ["Flagle", "Guess the country from flag pieces", "https://www.flagle.io"],
     ["Craftle", "Name the item a Minecraft recipe makes", "https://www.minecraft-guides.com/craftle/"],
     ["Texturedle", "Guess the Minecraft block from a zoomed texture", "https://www.minecraft-guides.com/texturedle/"],
+    ["Crafting Loop", "Craft Minecraft items from memory", S("Crafting Loop browser game")],
   ],
-  "Viral single-player (TikTok favorites)": [
-    ["Infinite Craft", "Combine elements endlessly", "https://neal.fun/infinite-craft"],
+  "Funny & weird": [
     ["The Password Game", "Increasingly absurd password rules", "https://neal.fun/password-game"],
     ["I'm Not a Robot", "Escalating CAPTCHA puzzles", "https://neal.fun"],
-    ["Stimulation Clicker", "Chaotic dopamine clicker", "https://neal.fun/stimulation-clicker"],
+    ["Your AI Slop Bores Me", "Pretend to be a chatbot", S("Your AI Slop Bores Me game")],
+    ["Destroy Any Website", "Wreck real websites as a stick figure", S("Destroy Any Website browser game")],
+    ["AI Tic-Tac-Toe", "Tic-tac-toe vs an AI that cheats", S("unbeatable cheating AI tic tac toe browser game")],
+    ["The Auction Game", "Guess what real items sold for at auction", "https://neal.fun/auction-game/"],
+    ["The Wiki Game", "Race between Wikipedia pages using only links", "https://www.thewikigame.com"],
+    ["67 Speed", "How fast can you move your arms?", "https://67speedgames.com"],
+  ],
+  "Cozy & creative": [
+    ["Infinite Craft", "Combine elements endlessly", "https://neal.fun/infinite-craft"],
+    ["Sandboxels", "Drop sand, water, fire and more and watch them react", "https://sandboxels.r74n.com"],
+    ["Townscaper", "Build little seaside towns", "https://oskarstalberg.com/Townscaper"],
+    ["An Average Day at the Cat Cafe", "Cozy-by-day, spooky-by-night cafe", S("An Average Day at the Cat Cafe browser game")],
+    ["Raccoon Retail", "Run a shop as a bunch of raccoons", S("Raccoon Retail browser game")],
+  ],
+  "Clicker & idle": [
     ["Cookie Clicker", "The classic idle game", "https://orteil.dashnet.org/cookieclicker"],
+    ["Stimulation Clicker", "Chaotic dopamine clicker", "https://neal.fun/stimulation-clicker"],
     ["Antimatter Dimensions", "Deep idle game", "https://ivark.github.io/AntimatterDimensions"],
     ["Universal Paperclips", "Make paperclips. All of them.", "https://www.decisionproblem.com/paperclips"],
     ["A Dark Room", "Clicker that becomes a story", "https://adarkroom.doublespeakgames.com"],
+  ],
+  "Quick arcade": [
     ["Chrome Dino", "One-button runner (in Chrome: chrome://dino)", S("chrome dino game")],
     ["2048", "Merge number tiles", "https://play2048.co"],
-    ["Your AI Slop Bores Me", "Pretend to be a chatbot", S("Your AI Slop Bores Me game")],
-    ["Crafting Loop", "Craft Minecraft items from memory", S("Crafting Loop browser game")],
-    ["An Average Day at the Cat Cafe", "Cozy-by-day, spooky-by-night cafe", S("An Average Day at the Cat Cafe browser game")],
-    ["Townscaper", "Build little seaside towns", "https://oskarstalberg.com/Townscaper"],
-    ["GeoGuessr", "Guess the location from Street View", "https://www.geoguessr.com"],
-    ["67 Speed", "How fast can you move your arms?", "https://67speedgames.com"],
-    ["Destroy Any Website", "Wreck real websites as a stick figure", S("Destroy Any Website browser game")],
-    ["AI Tic-Tac-Toe", "Tic-tac-toe vs an AI that cheats", S("unbeatable cheating AI tic tac toe browser game")],
-  ],
-  "Poki hits": [
     ["Drive Mad", "Physics car game", "https://poki.com/en/g/drive-mad"],
     ["Level Devil", "Troll platformer", "https://poki.com/en/g/level-devil"],
     ["Subway Surfers", "The runner, in your browser", "https://poki.com/en/g/subway-surfers"],
   ],
-  "Play with friends": [
+  "Party games with friends": [
     ["Skribbl.io", "Draw and guess", "https://skribbl.io"],
     ["Gartic Phone", "Drawing telephone game", "https://garticphone.com"],
     ["Codenames Online", "Team word game", "https://codenames.game"],
     ["JKLM.fun – Bomb Party", "Type a word before the bomb blows", "https://jklm.fun"],
+    ["Puffer Party", "Krillion's multiplayer party mode", "https://krillion.io"],
     ["Town of Salem", "Find the mafia", S("Town of Salem play")],
-    ["Pokémon Showdown", "Pokémon battle simulator", "https://play.pokemonshowdown.com"],
+  ],
+  "Competitive multiplayer": [
     ["TETR.IO", "Competitive Tetris", "https://tetr.io"],
     ["Chess.com", "Online chess", "https://www.chess.com"],
-    ["Puffer Party", "Krillion's multiplayer party mode", "https://krillion.io"],
-  ],
-  ".io action": [
+    ["Pokémon Showdown", "Pokémon battle simulator", "https://play.pokemonshowdown.com"],
     ["Slither.io", "Snake vs snakes", "https://slither.io"],
     ["Agar.io", "Eat or be eaten", "https://agar.io"],
     ["Shell Shockers", "Egg shooter", "https://shellshock.io"],
