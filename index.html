@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser Games</title>
+<meta name="claude:search" content="A link hub of free browser games, grouped into daily puzzles like Wordle, Krillion and Murdle, viral single-player games, Poki hits, party games and .io action games. Each card opens the game's website in a new tab. Like a bookmarks page or game directory.">
+<style>
+  :root { color-scheme: light dark; --bg: light-dark(#f6f4ef, #18191b); --card: light-dark(#fff, #232528); --line: light-dark(#e2ded5, #34373b); --ink: light-dark(#222, #eee); --muted: light-dark(#555, #aaa); --acc: light-dark(#2f7350, #6fcf9a); }
+  :root[data-theme=light] { color-scheme: light } :root[data-theme=dark] { color-scheme: dark }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+  body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--ink); margin: 0; padding: 24px; }
+  h1 { margin: 0 0 4px; font-size: 2.2rem; }
+  p.sub { margin: 0 0 24px; color: var(--muted); }
+  h2 { margin: 32px 0 12px; font-size: 1.1rem; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 12px; }
+  a.card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; text-decoration: none; color: inherit; transition: transform .1s, border-color .1s; }
+  a.card:hover, a.card:focus-visible { transform: translateY(-2px); border-color: var(--acc); outline: 2px solid var(--acc); outline-offset: 1px; }
+  .name { font-weight: 600; margin-bottom: 4px; }
+  .num { color: var(--acc); margin-right: 6px; }
+  .desc { font-size: .9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<h1>Browser Games</h1>
+<p class="sub">Click a game to open it in a new tab.</p>
+<div id="list"></div>
+
+<script>
+// Links marked with google.com/search are games whose exact official address I couldn't confirm.
+const S = q => "https://www.google.com/search?q=" + encodeURIComponent(q);
+const games = {
+  "Daily puzzles (like Krillion & Wordle)": [
+    ["Krillion", "Rarest-answer daily trivia", "https://krillion.io"],
+    ["Wordle", "Guess the 5-letter word in 6 tries", "https://www.nytimes.com/games/wordle"],
+    ["Connections", "16 words, 4 hidden groups", "https://www.nytimes.com/games/connections"],
+    ["Strands", "Themed word search", "https://www.nytimes.com/games/strands"],
+    ["Pips", "Domino logic puzzle", "https://www.nytimes.com/games/pips"],
+    ["Spelling Bee", "Words from 7 letters", "https://www.nytimes.com/puzzles/spelling-bee"],
+    ["Quordle", "4 Wordles at once", "https://www.merriam-webster.com/games/quordle"],
+    ["Waffle", "Swap letters into a word grid", "https://wafflegame.net"],
+    ["Nerdle", "Wordle with math", "https://nerdlegame.com"],
+    ["Worldle", "Guess the country by its shape", "https://worldle.teuteuf.fr"],
+    ["Travle", "Connect two countries via neighbors", "https://travle.earth"],
+    ["Framed", "Guess the movie from a frame", "https://framed.wtf"],
+    ["Bandle", "Guess the song as instruments add up", "https://bandle.app"],
+    ["Putt.day", "Daily minigolf puzzle", "https://putt.day"],
+    ["TimeGuessr", "Guess where and when a photo was taken", "https://timeguessr.com"],
+    ["Catfishing", "Guess the Wikipedia article from its categories", "https://catfishing.net"],
+    ["Clues by Sam", "Daily logic: who's innocent?", "https://cluesbysam.com"],
+    ["MapTap", "Daily map game", S("MapTap daily map game")],
+    ["Hunch", "Harder Wordle with PvP", S("Hunch daily word game")],
+    ["Actorle", "Guess the actor from their movies", "https://actorle.com"],
+    ["Murdle", "Daily murder-mystery logic puzzle", "https://murdle.com"],
+  ],
+  "Viral single-player (TikTok favorites)": [
+    ["Infinite Craft", "Combine elements endlessly", "https://neal.fun/infinite-craft"],
+    ["The Password Game", "Increasingly absurd password rules", "https://neal.fun/password-game"],
+    ["I'm Not a Robot", "Escalating CAPTCHA puzzles", "https://neal.fun"],
+    ["Stimulation Clicker", "Chaotic dopamine clicker", "https://neal.fun/stimulation-clicker"],
+    ["Cookie Clicker", "The classic idle game", "https://orteil.dashnet.org/cookieclicker"],
+    ["Antimatter Dimensions", "Deep idle game", "https://ivark.github.io/AntimatterDimensions"],
+    ["Universal Paperclips", "Make paperclips. All of them.", "https://www.decisionproblem.com/paperclips"],
+    ["A Dark Room", "Clicker that becomes a story", "https://adarkroom.doublespeakgames.com"],
+    ["Chrome Dino", "One-button runner (in Chrome: chrome://dino)", S("chrome dino game")],
+    ["2048", "Merge number tiles", "https://play2048.co"],
+    ["Your AI Slop Bores Me", "Pretend to be a chatbot", S("Your AI Slop Bores Me game")],
+    ["Crafting Loop", "Craft Minecraft items from memory", S("Crafting Loop browser game")],
+    ["An Average Day at the Cat Cafe", "Cozy-by-day, spooky-by-night cafe", S("An Average Day at the Cat Cafe browser game")],
+    ["Townscaper", "Build little seaside towns", "https://oskarstalberg.com/Townscaper"],
+    ["GeoGuessr", "Guess the location from Street View", "https://www.geoguessr.com"],
+  ],
+  "Poki hits": [
+    ["Drive Mad", "Physics car game", "https://poki.com/en/g/drive-mad"],
+    ["Level Devil", "Troll platformer", "https://poki.com/en/g/level-devil"],
+    ["Subway Surfers", "The runner, in your browser", "https://poki.com/en/g/subway-surfers"],
+  ],
+  "Play with friends": [
+    ["Skribbl.io", "Draw and guess", "https://skribbl.io"],
+    ["Gartic Phone", "Drawing telephone game", "https://garticphone.com"],
+    ["Codenames Online", "Team word game", "https://codenames.game"],
+    ["JKLM.fun – Bomb Party", "Type a word before the bomb blows", "https://jklm.fun"],
+    ["Town of Salem", "Find the mafia", S("Town of Salem play")],
+    ["Pokémon Showdown", "Pokémon battle simulator", "https://play.pokemonshowdown.com"],
+    ["TETR.IO", "Competitive Tetris", "https://tetr.io"],
+    ["Chess.com", "Online chess", "https://www.chess.com"],
+  ],
+  ".io action": [
+    ["Slither.io", "Snake vs snakes", "https://slither.io"],
+    ["Agar.io", "Eat or be eaten", "https://agar.io"],
+    ["Shell Shockers", "Egg shooter", "https://shellshock.io"],
+    ["Bloxd.io", "Minecraft-style sandbox", "https://bloxd.io"],
+  ],
+};
+
+let n = 0, html = "";
+for (const [cat, list] of Object.entries(games)) {
+  html += `<h2>${cat}</h2><div class="grid">`;
+  for (const [name, desc, url] of list) {
+    html += `<a class="card" href="${url}" target="_blank" rel="noopener noreferrer">
+      <div class="name"><span class="num">${++n}.</span>${name}</div>
+      <div class="desc">${desc}</div></a>`;
+  }
+  html += `</div>`;
+}
+document.getElementById("list").innerHTML = html;
+</script>
+</body>
+</html>
